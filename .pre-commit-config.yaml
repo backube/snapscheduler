@@ -55,6 +55,6 @@ repos:
       - id: shellcheck
 
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: "45.17.1"
+    rev: "45.18.2"
     hooks:
       - id: renovate-config-validator
