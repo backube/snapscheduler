@@ -480,3 +480,55 @@ var _ = Describe("Count-based expiration during reconcile", func() {
 		}
 	})
 })
+
+var _ = Describe("Reconciling a disabled schedule", func() {
+	var schedule *snapschedulerv1.SnapshotSchedule
+	var tracker *scheduleTracker
+	BeforeEach(func() {
+		ns := &v1.Namespace{
+			ObjectMeta: metav1.ObjectMeta{
+				GenerateName: "test-",
+			},
+		}
+		Expect(k8sClient.Create(context.TODO(), ns)).To(Succeed())
+
+		next := metav1.NewTime(time.Now().Add(time.Hour))
+		schedule = &snapschedulerv1.SnapshotSchedule{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "schedule",
+				Namespace: ns.Name,
+			},
+			Spec: snapschedulerv1.SnapshotScheduleSpec{
+				Schedule: "@hourly",
+				Disabled: true,
+			},
+			Status: snapschedulerv1.SnapshotScheduleStatus{
+				NextSnapshotTime: &next,
+			},
+		}
+		tracker = &scheduleTracker{
+			readyUIDs: make(map[types.UID]struct{}),
+			prevPVCs:  make(map[string]struct{}),
+		}
+	})
+	It("clears the next snapshot time until the schedule is enabled again", func() {
+		// It stays cleared on later passes
+		for i := 0; i < 2; i++ {
+			_, err := doReconcile(context.TODO(), schedule, logger, k8sClient, false, tracker)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(schedule.Status.NextSnapshotTime).To(BeNil())
+		}
+
+		schedule.Spec.Disabled = false
+		_, err := doReconcile(context.TODO(), schedule, logger, k8sClient, false, tracker)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(schedule.Status.NextSnapshotTime).NotTo(BeNil())
+		Expect(schedule.Status.NextSnapshotTime.Time.After(time.Now())).To(BeTrue())
+	})
+	It("still reports an invalid cronspec", func() {
+		schedule.Spec.Schedule = "invalid_spec"
+		_, err := doReconcile(context.TODO(), schedule, logger, k8sClient, false, tracker)
+		Expect(err).To(HaveOccurred())
+		Expect(schedule.Status.NextSnapshotTime).To(BeNil())
+	})
+})

@@ -170,6 +170,11 @@ func doReconcile(ctx context.Context, schedule *snapschedulerv1.SnapshotSchedule
 			"cronspec", schedule.Spec.Schedule)
 		return ctrl.Result{}, err
 	}
+	if schedule.Spec.Disabled {
+		// No snapshot will be taken, so there is no next time to report. The
+		// update above still runs to catch an invalid cronspec.
+		schedule.Status.NextSnapshotTime = nil
+	}
 
 	snapList, err := snapshotsFromSchedule(ctx, schedule, logger, c)
 	if err != nil {

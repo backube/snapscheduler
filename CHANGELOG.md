@@ -42,6 +42,8 @@ This project follows [Semantic Versioning](https://semver.org/)
 - A `spec.retention.expires` of zero (for example `0h`) is now rejected instead
   of being treated as an expiration time of "now", which deleted every snapshot
   the schedule retained while the reconcile reported success.
+- `status.nextSnapshotTime` is now cleared while a schedule is disabled, instead
+  of showing a snapshot that will not be taken.
 
 ## [3.5.0] - 2025-05-14
 
