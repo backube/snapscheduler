@@ -15,6 +15,7 @@ spec:
           capabilities:
             drop:
               - "ALL"
+          readOnlyRootFilesystem: true
         image: quay.io/brancz/kube-rbac-proxy:v0.23.1
         args:
         - "--secure-listen-address=0.0.0.0:8443"
