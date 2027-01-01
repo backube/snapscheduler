@@ -24,6 +24,7 @@ This project follows [Semantic Versioning](https://semver.org/)
   builder methods must migrate to apimachinery scheme registration.
 - The leader election Role no longer grants access to ConfigMaps. Leader
   election has used a Lease since controller-runtime v0.12.
+- The operator containers now run with a read-only root filesystem.
 
 ### Fixed
 

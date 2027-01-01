@@ -180,7 +180,7 @@ case, the defaults, shown below, should be sufficient.
   `seccompProfile.type: RuntimeDefault`
   - Allows setting the security context for the operator pod
 - `securityContext`: `allowPrivilegeEscalation: false`,
-  `capabilities.drop: [ALL]`
+  `capabilities.drop: [ALL]`, `readOnlyRootFilesystem: true`
   - Allows setting the operator containers' security context
 - `resources`: requests for 10m CPU and 100Mi memory; no limits
   - Allows overriding the resource requests/limits for the manager
